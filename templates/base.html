@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>BB CRUD</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{% static 'assets/vendors/feather/feather.css'  %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/ti-icons/css/themify-icons.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/css/vendor.bundle.base.css' %}">
+  <!-- endinject -->
+  <!-- Plugin css for this page -->
+  <link rel="stylesheet" href="{% static 'assets/vendors/datatables.net-bs4/dataTables.bootstrap4.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/ti-icons/css/themify-icons.css' %}">
+  <link rel="stylesheet" type="text/css" href="{% static 'assets/js/select.dataTables.min.css' %}">
+  <!-- End plugin css for this page -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{% static 'assets/css/vertical-layout-light/style.css' %}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{% static 'assets/images/favicon.png' %}"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" />
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.0.0/css/buttons.dataTables.min.css">
+<style>
+
+/* Bharathbrands watermark */
+
+html:after {
+
+
+/* common custom values */
+
+content: "Bharathbrands"; /* your site name */
+
+font-size: 520%;         /* font size */
+
+color: rgba(134, 134, 134, 0.1);
+
+/* alpha, could be even rgba(0,0,0,.05) */
+
+
+/* rest of the logic */
+
+z-index: 9999;
+
+cursor: default;
+
+display: block;
+
+position: fixed;
+
+top: 33%;
+
+right: 0;
+
+bottom: 0;
+
+left: 15%;
+
+font-family: sans-serif;
+
+font-weight: bold;
+
+font-style: italic;
+
+text-align: center;
+
+line-height: 100%;
+
+
+/* not sure about who implemented what ..
+
+  ... so bring it all */
+
+-webkit-pointer-events: none;
+
+-moz-pointer-events: none;
+
+-ms-pointer-events: none;
+
+-o-pointer-events: none;
+
+pointer-events: none;
+
+
+-webkit-transform: rotate(-45deg);
+
+-moz-transform: rotate(-45deg);
+
+-ms-transform: rotate(-45deg);
+
+-o-transform: rotate(-45deg);
+
+transform: rotate(-45deg);
+
+
+-webkit-user-select: none;
+
+-moz-user-select: none;
+
+-ms-user-select: none;
+
+-o-user-select: none;
+
+user-select: none;
+
+}
+  /* General styling for the tab navigation */
+.nav-tabs .nav-link {
+    border: 1px solid #ddd; /* Default border color for inactive tabs */
+    border-radius: 0.25rem; /* Rounded corners */
+    background-color: #f8f9fa; /* Default background color for inactive tabs */
+    color: #495057; /* Default text color for inactive tabs */
+}
+
+/* Styling for the active tab */
+.nav-tabs .nav-link.active {
+    background-color: #4747A1; /* Background color for the active tab */
+    color: #fff; /* Text color for the active tab */
+    border-color: #4747A1; /* Border color for the active tab */
+}
+
+/* Optional: Styling for hover effect */
+.nav-tabs .nav-link:hover {
+    background-color: #e2e6ea; /* Background color on hover */
+    color: #495057; /* Text color on hover */
+}
+
+/* Optional: Styling for the tab content */
+.tab-content {
+    padding: 1rem; /* Padding inside the tab content area */
+}
+
+</style>
+<!-- Custom Styles -->
+<style>
+  .collapse {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: height 0.3s ease, opacity 0.3s ease; /* Smooth transition for both height and opacity */
+}
+
+/* When the menu is shown, set height to auto and opacity to full */
+.collapse.show {
+  height: auto; /* Ensures it takes the required height */
+  opacity: 1;
+  overflow: visible; /* Allows content to be visible */
+  transition: height 0.3s ease, opacity 0.3s ease; /* Ensure the transition matches */
+}
+.sidebar .nav.sub-menu{
+  
+  padding: 0.25rem 0 0 2.07rem;
+}
+</style>
+  </head>
+<body>
+  <div class="container-scroller">
+    <!-- partial:partials/_navbar.html -->
+    <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+      <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
+        <a class="navbar-brand brand-logo mr-5" href="{% url 'dashboard' %}"><img src="{% static 'assets/images/bb_logo.jpg' %}" class="mr-2" alt="logo"/></a>
+        <a class="navbar-brand brand-logo-mini" href="{% url 'dashboard' %}"><img src="{% static 'assets/images/logo-mini.svg' %}" alt="logo"/></a>
+      </div>
+      <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
+        <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+          <span class="icon-menu"></span>
+        </button>
+        <ul class="navbar-nav mr-lg-2">
+          <li class="nav-item nav-search d-none d-lg-block">
+            <div class="input-group">
+              <div class="input-group-prepend hover-cursor" id="navbar-search-icon">
+                <span class="input-group-text" id="search">
+                  <i class="icon-search"></i>
+                </span>
+              </div>
+              <input type="text" class="form-control" id="navbar-search-input" placeholder="Search now" aria-label="search" aria-describedby="search">
+            </div>
+          </li>
+        </ul>
+        
+        <ul class="navbar-nav navbar-nav-right">
+          <li class="nav-item dropdown">
+            <a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="{% url 'notification' %}">
+              <i class="icon-bell mx-0"></i>
+              <span class="count"></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="notificationDropdown">
+            </div>
+          </li>
+          <!-- <li class="nav-item dropdown">
+            <a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="#" data-toggle="dropdown">
+              <i class="icon-bell mx-0"></i>
+              <span class="count"></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="notificationDropdown">
+              <p class="mb-0 font-weight-normal float-left dropdown-header">Notifications</p>
+              <a class="dropdown-item preview-item">
+                <div class="preview-thumbnail">
+                  <div class="preview-icon bg-success">
+                    <i class="ti-info-alt mx-0"></i>
+                  </div>
+                </div>
+                <div class="preview-item-content">
+                  <h6 class="preview-subject font-weight-normal">Application Error</h6>
+                  <p class="font-weight-light small-text mb-0 text-muted">
+                    Just now
+                  </p>
+                </div>
+              </a>
+              <a class="dropdown-item preview-item">
+                <div class="preview-thumbnail">
+                  <div class="preview-icon bg-warning">
+                    <i class="ti-settings mx-0"></i>
+                  </div>
+                </div>
+                <div class="preview-item-content">
+                  <h6 class="preview-subject font-weight-normal">Settings</h6>
+                  <p class="font-weight-light small-text mb-0 text-muted">
+                    Private message
+                  </p>
+                </div>
+              </a>
+              <a class="dropdown-item preview-item">
+                <div class="preview-thumbnail">
+                  <div class="preview-icon bg-info">
+                    <i class="ti-user mx-0"></i>
+                  </div>
+                </div>
+                <div class="preview-item-content">
+                  <h6 class="preview-subject font-weight-normal">New user registration</h6>
+                  <p class="font-weight-light small-text mb-0 text-muted">
+                    2 days ago
+                  </p>
+                </div>
+              </a>
+            </div>
+          </li> -->
+          <li class="nav-item nav-profile dropdown">
+            {{request.session.user_name}}<br>
+            <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
+              <img src="{% static 'assets/images/faces/face28.jpg' %}" alt="profile"/>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
+              <a class="dropdown-item">
+                <i class="ti-settings text-primary"></i>
+                Settings
+              </a>
+              <a class="dropdown-item" href="{% url 'logout' %}">
+                <i class="ti-power-off text-primary"></i>
+                Logout
+              </a>
+            </div>
+          </li>
+        </ul>
+        <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+          <span class="icon-menu"></span>
+        </button>
+      </div>
+    </nav>
+    <!-- partial -->
+    <div class="container-fluid page-body-wrapper">
+
+      <nav class="sidebar sidebar-offcanvas" id="sidebar">
+        <ul class="nav">
+          <li class="nav-item {{dashboard}}">
+            <a class="nav-link" href="{% url 'dashboard' %}">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Dashboard</span>
+            </a>
+          </li>
+
+
+          <li class="nav-item ">
+            <a class="nav-link" href="#master_13" aria-expanded="false" aria-controls="master_13">
+              <i class="icon-layout menu-icon"></i>
+              <span class="menu-title">Master</span>
+              <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse" id="master_13">
+              <ul class="nav flex-column sub-menu ">
+
+                <li class="nav-item">{% if 'department_create' in request.session.permission or 'department_view' in request.session.permission %} <a class="nav-link" href="{% url 'department_list' %}">Department</a>{% endif %}</li>
+                <li class="nav-item">{% if 'designation_create' in request.session.permission or 'designation_view' in request.session.permission %} <a class="nav-link" href="{% url 'designation_list' %}">Designation</a>{% endif %}</li>
+          
+              </ul>
+            </div>
+          </li>
+          
+<li class="nav-item ">
+  <a class="nav-link" href="#humanresource_19" aria-expanded="false" aria-controls="humanresource_19">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">HumanResource</span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="humanresource_19">
+    <ul class="nav flex-column sub-menu ">
+<li class="nav-item">{% if 'hiringdecision_create' in request.session.permission or 'hiringdecision_view' in request.session.permission %} <a class="nav-link" href="{% url 'hiringdecision_list' %}">HiringDecision</a>{% endif %}</li>
+<li class="nav-item">{% if 'staffshifthistory_create' in request.session.permission or 'staffshifthistory_view' in request.session.permission %} <a class="nav-link" href="{% url 'staffshifthistory_list' %}">StaffShiftHistory</a>{% endif %}</li>
+<li class="nav-item">{% if 'trainingenrollment_create' in request.session.permission or 'trainingenrollment_view' in request.session.permission %} <a class="nav-link" href="{% url 'trainingenrollment_list' %}">TrainingEnrollment</a>{% endif %}</li>
+
+
+
+      <!-- HumanResource_sub_menu -->
+    </ul>
+  </div>
+</li>
+
+
+
+<li class="nav-item ">
+  <a class="nav-link" href="#Recruitments_29" aria-expanded="false" aria-controls="Recruitments_29">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">Recruitments</span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="Recruitments_29">
+    <ul class="nav flex-column sub-menu ">
+      <li class="nav-item">{% if 'staff_create' in request.session.permission or 'staff_view' in request.session.permission %} <a class="nav-link" href="{% url 'staff_list' %}">Staff</a>{% endif %}</li>
+      <li class="nav-item">{% if 'jobposition_create' in request.session.permission or 'jobposition_view' in request.session.permission %} <a class="nav-link" href="{% url 'jobposition_list' %}">JobPosition</a>{% endif %}</li>
+      <li class="nav-item">{% if 'candidate_create' in request.session.permission or 'candidate_view' in request.session.permission %} <a class="nav-link" href="{% url 'candidate_list' %}">Candidate</a>{% endif %}</li>
+      <li class="nav-item">{% if 'interview_create' in request.session.permission or 'interview_view' in request.session.permission %} <a class="nav-link" href="{% url 'candidate_list_interview' %}">Interview Schedule</a>{% endif %}</li>
+      <li class="nav-item">{% if 'interview_create' in request.session.permission or 'interview_view' in request.session.permission %} <a class="nav-link" href="{% url 'interview_candidate_list' %}">Interview FeedBack</a>{% endif %}</li>
+
+    </ul>
+  </div>
+</li>
+
+           <!-- next menu -->
+
+
+           <li class="nav-item ">
+            <a class="nav-link" href="#trainingmanagement_39" aria-expanded="false" aria-controls="trainingmanagement_39">
+              <i class="icon-layout menu-icon"></i>
+              <span class="menu-title">Training Management</span>
+              <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse" id="trainingmanagement_39">
+              <ul class="nav flex-column sub-menu ">
+                
+          <li class="nav-item">{% if 'trainingtype_create' in request.session.permission or 'trainingtype_view' in request.session.permission %} <a class="nav-link" href="{% url 'trainingtype_list' %}">TrainingType</a>{% endif %}</li>
+          <li class="nav-item">{% if 'trainingprogram_create' in request.session.permission or 'trainingprogram_view' in request.session.permission %} <a class="nav-link" href="{% url 'trainingprogram_list' %}">TrainingProgram</a>{% endif %}</li>
+          <li class="nav-item">{% if 'trainingschedule_create' in request.session.permission or 'trainingschedule_view' in request.session.permission %} <a class="nav-link" href="{% url 'trainingschedule_list' %}">TrainingSchedule</a>{% endif %}</li>
+          <li class="nav-item">{% if 'trainingevaluation_create' in request.session.permission or 'trainingevaluation_view' in request.session.permission %} <a class="nav-link" href="{% url 'trainingevaluation_list' %}">TrainingEvaluation</a>{% endif %}</li>
+          <li class="nav-item">
+            {% if 'trainingschedule_create' in request.session.permission or 'trainingschedule_view' in request.session.permission %}
+                <a class="nav-link" href="{% url 'training_review_view' %}">TrainingReview</a>
+            {% endif %}
+          </li>    </ul>
+            </div>
+          </li>
+          
+
+
+
+
+<li class="nav-item ">
+  <a class="nav-link" href="#perfomance_39" aria-expanded="false" aria-controls="perfomance_39">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">Performance</span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="perfomance_39">
+    <ul class="nav flex-column sub-menu ">
+      
+      <li class="nav-item">{% if 'team_create' in request.session.permission or 'team_view' in request.session.permission %} <a class="nav-link" href="{% url 'team_list' %}">Team</a>{% endif %}</li>
+      <li class="nav-item">{% if 'goal_create' in request.session.permission or 'goal_view' in request.session.permission %} <a class="nav-link" href="{% url 'goal_list' %}">Goal</a>{% endif %}</li>
+<li class="nav-item">
+
+  </div>
+</li>
+
+
+
+<li class="nav-item ">
+  <a class="nav-link" href="#leavemanagement_29" aria-expanded="false" aria-controls="leavemanagement_29">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">Leave Management</span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="leavemanagement_29">
+    <ul class="nav flex-column sub-menu ">
+      <li class="nav-item">{% if 'leavetype_create' in request.session.permission or 'leavetype_view' in request.session.permission %} <a class="nav-link" href="{% url 'leavetype_list' %}">LeaveType</a>{% endif %}</li>
+      <li class="nav-item">{% if 'leavebalance_create' in request.session.permission or 'leavebalance_view' in request.session.permission %} <a class="nav-link" href="{% url 'leavebalance_list' %}">LeaveBalance</a>{% endif %}</li>
+      <li class="nav-item">{% if 'leaverequest_create' in request.session.permission or 'leaverequest_view' in request.session.permission %} <a class="nav-link" href="{% url 'leaverequest_list' %}">LeaveRequest</a>{% endif %}</li>
+      <li class="nav-item">{% if 'leaveapproval_create' in request.session.permission or 'leaveapproval_view' in request.session.permission %} <a class="nav-link" href="{% url 'leaveapproval_list' %}">LeaveApproval</a>{% endif %}</li>
+
+    </ul>
+  </div>
+</li>
+
+
+
+<li class="nav-item ">
+  <a class="nav-link" href="#humanresource_20" aria-expanded="false" aria-controls="humanresource_20">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">Attendance Management </span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="humanresource_20">
+    <ul class="nav flex-column sub-menu ">
+
+<li class="nav-item">{% if 'shiftmaster_create' in request.session.permission or 'shiftmaster_view' in request.session.permission %} <a class="nav-link" href="{% url 'shiftmaster_list' %}">ShiftMaster</a>{% endif %}</li>
+<li class="nav-item">{% if 'staffshiftmapping_create' in request.session.permission or 'staffshiftmapping_view' in request.session.permission %} <a class="nav-link" href="{% url 'staffshiftmapping_list' %}">StaffShiftMapping</a>{% endif %}</li>
+<li class="nav-item">{% if 'attendancerecord_create' in request.session.permission or 'attendancerecord_view' in request.session.permission %} <a class="nav-link" href="{% url 'attendancerecord_list' %}">AttendanceRecord</a>{% endif %}</li>
+<li class="nav-item">{% if 'attendancesummary_create' in request.session.permission or 'attendancesummary_view' in request.session.permission %} <a class="nav-link" href="{% url 'attendancesummary_list' %}">AttendanceSummary</a>{% endif %}</li>
+<li class="nav-item">{% if 'staffshifthistory_create' in request.session.permission or 'staffshifthistory_view' in request.session.permission %} <a class="nav-link" href="{% url 'attendance_record' %}">Attendance Record</a>{% endif %}</li>
+
+
+
+      <!-- HumanResource_sub_menu -->
+    </ul>
+  </div>
+</li>
+
+
+
+<li class="nav-item ">
+  <a class="nav-link" href="#payroll_39" aria-expanded="false" aria-controls="payroll_39">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">Payroll Management</span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="payroll_39">
+    <ul class="nav flex-column sub-menu ">
+      
+<li class="nav-item">{% if 'schemename_create' in request.session.permission or 'schemename_view' in request.session.permission %} <a class="nav-link" href="{% url 'schemename_list' %}">SchemeName</a>{% endif %}</li>
+<li class="nav-item">{% if 'socialsecurityscheme_create' in request.session.permission or 'socialsecurityscheme_view' in request.session.permission %} <a class="nav-link" href="{% url 'socialsecurityscheme_list' %}">SocialSecurityScheme</a>{% endif %}</li>
+<li class="nav-item">{% if 'benefit_create' in request.session.permission or 'benefit_view' in request.session.permission %} <a class="nav-link" href="{% url 'benefit_list' %}">Benefit</a>{% endif %}</li>
+<!--<li class="nav-item">{% if 'compensation_create' in request.session.permission or 'compensation_view' in request.session.permission %} <a class="nav-link" href="{% url 'compensation_list' %}">Compensation</a>{% endif %}</li>-->
+<li class="nav-item">{% if 'deduction_create' in request.session.permission or 'deduction_view' in request.session.permission %} <a class="nav-link" href="{% url 'deduction_list' %}">Deduction</a>{% endif %}</li>
+<li class="nav-item">{% if 'payroll_create' in request.session.permission or 'payroll_view' in request.session.permission %} <a class="nav-link" href="{% url 'payroll_list' %}">Payroll</a>{% endif %}</li>
+
+
+<li class="nav-item">
+
+  </div>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link" href="#goal_39" aria-expanded="false" aria-controls="goal_39">
+    <i class="icon-layout menu-icon"></i>
+    <span class="menu-title">Goal Management</span>
+    <i class="menu-arrow"></i>
+  </a>
+  <div class="collapse" id="goal_39">
+    <ul class="nav flex-column sub-menu ">
+      
+<li class="nav-item">{% if 'goalprogress_create' in request.session.permission or 'goalprogress_view' in request.session.permission %} <a class="nav-link" href="{% url 'goalprogress_list' %}">GoalProgress</a>{% endif %}</li>
+<li class="nav-item">{% if 'task_create' in request.session.permission or 'task_view' in request.session.permission %} <a class="nav-link" href="{% url 'task_list' %}">Task</a>{% endif %}</li>
+<li class="nav-item">{% if 'taskprogress_create' in request.session.permission or 'taskprogress_view' in request.session.permission %} <a class="nav-link" href="{% url 'taskprogress_list' %}">TaskProgress</a>{% endif %}</li>
+<li class="nav-item">
+
+  </div>
+</li>
+
+
+
+
+
+           <!-- next menu -->
+
+
+          <li class="nav-item ">
+            <a class="nav-link" href="#workflow_1" aria-expanded="false" aria-controls="workflow_1">
+              <i class="icon-layout menu-icon"></i>
+              <span class="menu-title">workflow</span>
+              <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse" id="workflow_1">
+              <ul class="nav flex-column sub-menu ">
+          <li class="nav-item"> <a class="nav-link" href="{% url 'sequence_list' %}">Sequences</a></li>
+          
+          <li class="nav-item"> <a class="nav-link" href="{% url 'workflow_category_list' %}">WorkflowCategory</a></li>
+          <li class="nav-item"> <a class="nav-link" href="{% url 'workflow_group_list' %}">WorkflowGroup</a></li>
+          <li class="nav-item"> <a class="nav-link" href="{% url 'workflow_user_group_mapping_list' %}">WorkflowUser<br>GroupMapping</a></li>
+          <li class="nav-item"> <a class="nav-link" href="{% url 'workflow_setup_list' %}">WorkflowSetup</a></li>
+          <li class="nav-item"> <a class="nav-link" href="{% url 'workflow_model_list' %}">Workflow<br>Models</a></li>
+           {% comment %} <li class="nav-item"> <a class="nav-link" href="{% url 'workflow_model_mapping_list' %}">WorkflowSetup To <br>Model Registration<br> Mapping</a></li>  {% endcomment %}
+                          <!-- workflow_sub_menu -->
+              </ul>
+            </div>
+          </li>
+
+           <!-- module_sub_menu -->
+          <li class="nav-item {{user_registration}}{{user_list}}{{roles}}">
+            <a class="nav-link"  href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+              <i class="icon-layout menu-icon"></i>
+              <span class="menu-title">User Management</span>
+              <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse {{user_registration_show}}{{user_list_show}}{{roles_show}}" id="ui-basic">
+              <ul class="nav flex-column sub-menu ">
+                <li class="nav-item" {{roles}}> <a class="nav-link" href="{% url 'roles' %}">User roles</a></li>
+                <li class="nav-item" {{user_list}}> <a class="nav-link" href="{% url 'user_list' %}">User</a></li>
+            </ul>
+            </div>
+          </li>
+
+          <!-- <li class="nav-item">
+            <a class="nav-link"  href="#form-elements" aria-expanded="false" aria-controls="form-elements">
+              <i class="icon-columns menu-icon"></i>
+              <span class="menu-title">Form elements</span>
+              <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse" id="form-elements">
+              <ul class="nav flex-column sub-menu">
+                <li class="nav-item"><a class="nav-link" href="pages/forms/basic_elements.html">Basic Elements</a></li>
+              </ul>
+            </div>
+          </li> -->
+
+
+        </ul>
+      </nav>
+      <!-- partial -->
+      <div class="main-panel">
+        {% block body_block %}
+        {% endblock %}
+
+
+        <!-- content-wrapper ends -->
+        <!-- partial:partials/_footer.html -->
+        <footer class="footer">
+          <!-- <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2024.  Premium <a href="#" target="_blank">ERP Sacco</a> from Us. All rights reserved.</span>
+            <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">Hand-crafted & made with <i class="ti-heart text-danger ml-1"></i></span>
+          </div>
+          <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Distributed by <a href="#" target="_blank">Us</a></span>
+          </div> -->
+        </footer>
+        <!-- partial -->
+      </div>
+      <!-- main-panel ends -->
+    </div>
+    <!-- page-body-wrapper ends -->
+  </div>
+  <!-- container-scroller -->
+  {% block script_block %}
+
+  {% endblock %}
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Find all elements that are links with href starting with '#'
+      var collapsibleLinks = document.querySelectorAll('a.nav-link[href^="#"]');
+  
+      collapsibleLinks.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          event.preventDefault(); // Prevent default anchor click behavior
+  
+          var targetId = link.getAttribute('href').substring(1); // Get the ID from href (without '#')
+          var targetElement = document.getElementById(targetId); // Find the element with that ID
+  
+          if (targetElement) {
+            // Check if this is a main menu (not a sub-menu)
+            var isMainMenu = !link.closest('.sub-menu');
+  
+            if (isMainMenu) {
+              // Close all other open main menus
+              document.querySelectorAll('.collapse.show').forEach(function (openElement) {
+                if (openElement !== targetElement && !openElement.closest('.sub-menu')) {
+                  // Collapse other open main menus
+                  var openLink = document.querySelector('a.nav-link[href="#' + openElement.id + '"]');
+                  if (openLink) {
+                    openLink.setAttribute('aria-expanded', 'false'); // Update aria-expanded
+                  }
+                  openElement.style.height = openElement.scrollHeight + 'px'; // Set height to current height
+                  openElement.offsetHeight; // Force browser reflow
+                  openElement.style.height = '0'; // Animate to height 0
+                  openElement.style.opacity = '0'; // Fade out
+                  setTimeout(function () {
+                    openElement.classList.remove('show');
+                  }, 300); // Remove class after transition duration
+                }
+              });
+            }
+  
+            // Toggle the current menu
+            if (targetElement.classList.contains('show')) {
+              // Collapse menu
+              link.setAttribute('aria-expanded', 'false'); // Set aria-expanded to false
+              targetElement.style.height = targetElement.scrollHeight + 'px'; // Set height to current height
+              targetElement.offsetHeight; // Force browser reflow
+              targetElement.style.height = '0'; // Animate to height 0
+              targetElement.style.opacity = '0'; // Fade out
+              setTimeout(function () {
+                targetElement.classList.remove('show');
+              }, 300); // Remove class after transition duration
+            } else {
+              // Expand menu
+              link.setAttribute('aria-expanded', 'true'); // Set aria-expanded to true
+              targetElement.classList.add('show'); // Add the show class to transition smoothly
+              targetElement.style.height = '0'; // Reset height to zero first
+              targetElement.offsetHeight; // Force browser reflow
+              targetElement.style.height = targetElement.scrollHeight + 'px'; // Animate to full height
+              targetElement.style.opacity = '1'; // Fade in
+              setTimeout(function () {
+                targetElement.style.height = 'auto'; // Set height to auto after transition
+              }, 300); // Reset height after the transition duration
+            }
+          }
+        });
+      });
+    });
+  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+  <script>
+  
+    // Common function to handle dropdown population based on payload
+  function fetchData(...fieldsArray) {
+    // Loop through the fieldsArray (which contains multiple arrays of arguments)
+    fieldsArray.forEach(function(fieldData) {
+      const [service_name, field_name, field_id, linkTableName, selectValue] = fieldData;
+  
+      // Only make AJAX request if selectValue is not empty
+      if (selectValue) {
+        let payload = {
+          'service_name': service_name, // dynamically setting the service name
+          'field_name': field_name,     // the primary key or value to filter data
+          'field_value': selectValue,
+          'link_table_name': linkTableName
+        };
+  
+        $.ajax({
+          url: "{% url 'get_data' %}", // URL for the request
+          type: 'GET',
+          dataType: 'json',
+          data: payload, // Payload data
+          success: function(data) {
+            console.log(data);
+            console.log('field_id', field_id);
+            let selectElement = $(field_id);
+            selectElement.empty(); // Clear existing options
+            // Populate the select element with the response data
+            selectElement.append(`<option value="">---select---</option>`);
+            $.each(data.value, function(index, datas) {
+              selectElement.append(`<option value="${datas.id}">${datas.name}</option>`);
+            });
+          },
+          error: function(xhr, status, error) {
+            console.error('Error fetching data:', error);
+          }
+        });
+      } else {
+        console.error('selectValue is required to fetch data');
+      }
+    });
+  }
+  
+  
+  </script>
+  
+
+  <!-- plugins:js -->
+  <script src="{% static 'assets/vendors/js/vendor.bundle.base.js' %}"></script>
+  <!-- endinject -->
+  <!-- Plugin js for this page -->
+  {% comment %} <script src="{% static 'assets/vendors/chart.js/Chart.min.js' %}"></script> {% endcomment %}
+  {% comment %} <script src="{% static 'assets/vendors/datatables.net-bs4/dataTables.bootstrap4.js' %}"></script> {% endcomment %}
+  {% comment %} <script src="{% static 'assets/js/dataTables.select.min.js' %}"></script> {% endcomment %}
+
+  <!-- End plugin js for this page -->
+  <!-- inject:js -->
+  <script src="{% static 'assets/js/off-canvas.js' %}"></script>
+  <script src="{% static 'assets/js/hoverable-collapse.js' %}"></script>
+  <script src="{% static 'assets/js/template.js' %}"></script>
+  <script src="{% static 'assets/js/settings.js' %}"></script>
+  <script src="{% static 'assets/js/todolist.js' %}"></script>
+  <!-- endinject -->
+  <!-- Custom js for this page-->
+  <script src="{% static 'assets/js/dashboard.js' %}"></script>
+  <script src="{% static 'assets/js/Chart.roundedBarCharts.js' %}"></script>
+  <!-- End custom js for this page-->
+
+     <!-- DataTables -->
+     <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+     <script src="https://cdn.datatables.net/buttons/2.0.0/js/dataTables.buttons.min.js"></script>
+     <script src="https://cdn.datatables.net/buttons/2.0.0/js/buttons.html5.min.js"></script>
+     <script src="https://cdn.datatables.net/buttons/2.0.0/js/buttons.print.min.js"></script>
+     <script src="https://cdn.datatables.net/buttons/2.0.0/js/buttons.colVis.min.js"></script>
+     
+  
+  <script>
+    $(document).ready(function () {
+    const dataTable = $('#tableID').DataTable({
+        dom: 'Blfrtip', // Add custom buttons to the DataTable
+        buttons: [
+            {
+                extend: 'copy',
+                text: '<i class="fas fa-copy"></i> ',
+                titleAttr: 'Copy',
+                className: 'btn btn-info btn-sm',
+            },
+            {
+                extend: 'csv',
+                text: '<i class="fas fa-file-csv"></i> ',
+                titleAttr: 'CSV',
+                className: 'btn btn-success btn-sm',
+            },
+            {
+                extend: 'excel',
+                text: '<i class="fas fa-file-excel"></i> ',
+                titleAttr: 'Excel',
+                className: 'btn btn-success btn-sm',
+            },  
+            {
+                extend: 'pdf',
+                text: '<i class="fas fa-file-pdf"></i> ',
+                titleAttr: 'PDF',
+                className: 'btn btn-danger btn-sm',
+            },
+            {
+                extend: 'print',
+                text: '<i class="fas fa-print"></i> ',
+                titleAttr: 'Print',
+                className: 'btn btn-primary btn-sm',
+            },
+        ],
+        // Add custom styles to the DataTable
+        initComplete: function () {
+            $('.buttons-copy, .buttons-csv, .buttons-excel, .buttons-pdf, .buttons-print')
+                .css('margin', '5px')
+                .css('padding', '5px')
+                .css('border-radius', '4px')
+                .css('border', '1px solid #ccc')
+                .css('background', '#4747A1')
+                .css('color', '#fff')
+                .css('font-size', '14px')
+                .css('cursor', 'pointer')
+                .hover(
+                    function () {
+                        $(this).css('background', '#4745A1');
+                    },
+                    function () {
+                        $(this).css('background', '#4745A1');
+                    }
+                );
+        }
+    });
+});
+
+     </script>
+
+
+</body>
+
+</html>
+

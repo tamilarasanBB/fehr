@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% block body_block %}
+{% load static %}
+<style>
+    /* General Styling */
+    .content-wrapper {
+        padding: 20px;
+    }
+
+    #dropdownMenuButton .badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        transform: translate(50%, -50%);
+    }
+
+    /* Purple Theme Button */
+    .btn-purple {
+        background-color: #6f42c1;
+        color: white;
+    }
+
+    .btn-purple:hover {
+        background-color: #5a35a0;
+        color: white;
+    }
+
+    /* Dropdown Customization */
+    .dropdown-menu {
+        border: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .dropdown-item {
+        color: #6f42c1;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+        background-color: #f2f0fa;
+        color: #5a35a0;
+    }
+
+    .badge-purple {
+        background-color: #6f42c1;
+        color: white;
+    }
+
+    /* Modal Styling */
+    .modal-content {
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .modal-footer {
+        border-top: none;
+        justify-content: center;
+    }
+
+    .close-button {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #6c757d;
+    }
+
+    .close-button:hover {
+        color: #343a40;
+    }
+
+    /* Table Styling */
+    .table-responsive {
+        margin-top: 20px;
+    }
+
+    .table th, .table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table th {
+        background-color: #f2f0fa;
+        color: #6f42c1;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .detail-value {
+        color: #212529;
+    }
+
+    .close-modal-button {
+        width: 100%;
+        max-width: 200px;
+        border-radius: 25px;
+    }
+
+    /* Rating Styling */
+    .rating-container {
+        display: flex;
+        justify-content: space-between;
+        max-width: 200px;
+    }
+
+    .star {
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #ddd;
+    }
+
+    .star.gold {
+        color: gold;
+    }
+
+</style>
+
+<div class="content-wrapper">
+    <div class="col-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+             
+                
+                    <!-- Live Dropdown Menu -->
+                    
+
+                    <!-- Dropdown Menu -->
+                    <ul class="dropdown-menu text-center" aria-labelledby="dropdownMenuButton">
+                        <li><a class="dropdown-item" onclick="updateDropdownText('Live', {{ total_count }})">Live</a></li>
+                        <li><a class="dropdown-item" onclick="updateDropdownText('Pending Approval', {{ pa_count }})">Pending Approval <span class="badge badge-light">{{ pa_count }}</span></a></li>
+                        <li><a class="dropdown-item" onclick="updateDropdownText('Authorize Request', {{ auth_count }})">Authorize Request <span class="badge badge-light">{{ auth_count }}</span></a></li>
+                    </ul>
+                </div>
+
+                <h4 class="card-title">{{screen_name}}</h4>
+
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="container-fluid">
+                        <form>
+                            <div class="row clearfix">
+                                <div class="table-responsive">
+                                    <table class="datatable table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>S No</th>
+                                                <th>Staff Name</th>
+                                                <th>Phone Number</th>
+                                                <th>Email</th>
+                                                <th>Designation</th>
+                                                <th>Department</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            {% for data in obj %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>{{ data.staff_name }}</td>
+                                                <td>{{ data.phone_number }}</td>
+                                                <td>{{ data.email }}</td>
+                                                <td>{{ data.designation}}</td>
+                                                <td>{{ data.department}}</td>
+
+                                                <td>
+                                                    <button type="button" class="btn btn-primary review-button" data-toggle="modal" data-target="#exampleModalCenter" data-staff_name ="{{ data.staff_name }}" data-pk="{{ data.code }}">Review</button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+<!-- Modal -->
+<!-- Modal -->
+
+<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Training Evaluation</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+           
+            <form id="reviewForm" action="" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="staff_name">Staff Name</label>
+                    <input type="text" class="form-control" id="staff_name" name="staff_name" readonly>
+                </div>
+
+                
+                <div class="form-group">
+                    <label for="evaluation_date">Evaluation Date</label>
+                    <input type="date" class="form-control" id="evaluation_date" name="evaluation_date" value="{{ current_date }}">
+                </div>
+                <div class="form-group">
+                    <label for="feedback">Feedback</label>
+                    <input type="hidden" name="training_enrollment_id" id="dataIdInput" required>
+                    <input type="hidden" id="dataPkInput">
+                    <textarea class="form-control" id="feedback" name="feedback" rows="3" required></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="">Rating</label>
+                    </div>
+                    <div class="rating-container col-md-8">
+                        <input type="hidden" name="rating" id="ratting" required>
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+            
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set today's date in the evaluation date field
+    document.addEventListener('DOMContentLoaded', function () {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('evaluation_date').value = today;
+    });
+
+    // Handle rating star clicks
+    const stars = document.querySelectorAll('.star');
+    let selectedRating = 0;
+
+    stars.forEach(star => {
+        star.addEventListener('click', function () {
+            selectedRating = parseInt(star.getAttribute('data-rating'));
+
+            // Update star rating display
+            stars.forEach(s => {
+                const starRating = parseInt(s.getAttribute('data-rating'));
+                if (starRating <= selectedRating) {
+                    s.innerHTML = '★';
+                    s.classList.add('gold');
+                } else {
+                    s.innerHTML = '☆';
+                    s.classList.remove('gold');
+                }
+            });
+
+            // Set the selected rating in the hidden input field
+            document.getElementById('ratting').value = selectedRating;
+        });
+    });
+
+    // Handle modal review button clicks
+    document.querySelectorAll('.review-button').forEach(button => {
+        button.addEventListener('click', function () {
+            const dataId = this.getAttribute('data-staff_name');
+            const dataPk = this.getAttribute('data-pk');
+
+            document.getElementById('staff_name').value = dataPk;
+
+            console.log('data-id:', dataId);  // Check the value of data-id
+            console.log('data-pk:', dataPk);
+
+            // document.getElementById('dataIdInput').value = dataId;
+            // document.getElementById('dataPkInput').value = dataPk;
+
+            // Dynamically update the form action with the correct code (dataPk)
+            // const reviewForm = document.getElementById('reviewForm');
+            
+            // console.log('Updated Form Action:', reviewForm.action);
+                
+            
+            // reviewForm.action = formActionUrl;
+        });
+    });
+</script>
+{% endblock %}
